@@ -19,9 +19,11 @@ void ClientList::cleanup(){
 		while(current){
 			Client *temp = current;
 			current = current->next;
+			XFree(temp->name);
+
 			delete temp;
 		}
-		
+
 		delete current_tag;
 		clients.pop_back();
 	}
@@ -39,8 +41,20 @@ Client *ClientList::createNewClient(Window w){
 }
 
 Client *ClientList::findClient(Window w, ClientTG *current_tag){
-	for(Client *temp = current_tag->client_head; temp; temp = temp->next)
+	auto &g = this->global;
+	auto &clients = g->clients;
+
+	Client *temp = nullptr;
+
+	if(current_tag){
+		for(temp = current_tag->client_head; temp; temp = temp->next)
 			if(temp->win == w) return temp;
+	}
+	else
+		for(int i = clients->clients.size()-1; i; i--){
+			temp = findClient(w, clients->clients[i]);
+			if(temp) return temp;
+		}
 	return nullptr;
 }
 
@@ -49,6 +63,7 @@ void ClientList::deleteClient(Client *c){
 	
 	ClientTG *current_tag = clients[g->selmon->tag-1];
 	removeClientFromTag(c, current_tag);
+	XFree(c->name);
 	delete c;
 }
 
@@ -103,6 +118,7 @@ void ClientList::assign(Client *c, Window w){
 	XWindowAttributes wa;
 	XGetWindowAttributes(g->dpy, w, &wa);
 	
+	XFetchName(g->dpy, w, &c->name);
 	c->win = w;
 	c->root = wa.root;
 	c->tag = g->selmon->tag;

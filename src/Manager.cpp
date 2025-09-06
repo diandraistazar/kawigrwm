@@ -114,7 +114,6 @@ void Manager::manage(Window w){
 	auto &clients = g->clients;
 	
 	Client *temp = clients->createNewClient(w);
-	
 	XMapWindow(g->dpy, temp->win);
 	XSelectInput(g->dpy, w, EnterWindowMask|LeaveWindowMask); /* Agar dapat event dari child window dan dapat di proses */
 	grabbuttons(temp->win);

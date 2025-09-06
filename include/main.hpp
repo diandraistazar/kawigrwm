@@ -9,6 +9,13 @@
 #include <cstring>
 #include <unistd.h>
 
+template <typename... Args>
+void debugme(const char* massage, Args... args){
+	FILE *ptr = fopen("/home/diandra/Documents/Coding/kawigrwm/debugme", "a");
+	std::fprintf(ptr, massage, args...);
+	fclose(ptr);
+}
+
 /* Enum */
 enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS };
 enum LayoutCODE{ TILING_HORIZONTAL, TILING_VERTICAL };
@@ -35,6 +42,7 @@ struct Button{
 
 /* Client */
 struct Client{
+	char *name;
 	Window win;
 	Window root;
 	int x, y, width, height;

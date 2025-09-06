@@ -42,15 +42,7 @@ void Events::maprequest(XMapRequestEvent &event){
 	auto &manager = g->man;
 	auto &clients = g->clients;
 	
-	bool isThere = false;
-	for(int select = clients->clients.size()-1; select >= 0; select--){
-		if(g->clients->findClient(event.window, clients->clients[select])){
-			isThere = true;
-			break;
-		}
-	}
-
-	if(!isThere) 
+	if(!clients->findClient(event.window, nullptr))
 		manager->manage(event.window);
 }
 
