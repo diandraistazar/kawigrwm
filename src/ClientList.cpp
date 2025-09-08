@@ -51,8 +51,8 @@ Client *ClientList::findClient(Window w, ClientTG *current_tag){
 			if(temp->win == w) return temp;
 	}
 	else
-		for(int i = clients->clients.size()-1; i; i--){
-			temp = findClient(w, clients->clients[i]);
+		for(int i = clients->clients.size(); i; i--){
+			temp = findClient(w, clients->clients[i-1]);
 			if(temp) return temp;
 		}
 	return nullptr;

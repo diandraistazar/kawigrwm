@@ -64,3 +64,13 @@ void Events::enternotify(XCrossingEvent &event){
 	Client *c = event.window != g->root ? g->clients->findClient(event.window, clients->clients[g->selmon->tag-1]) : nullptr;
 	manager->focus(c);
 }
+
+void Events::clientmessage(XClientMessageEvent &event){
+	auto &g = this->global;
+	auto &clients = g->clients;
+
+	Client *client = clients->findClient(event.window, nullptr);
+	if(!client) return;
+
+	
+}

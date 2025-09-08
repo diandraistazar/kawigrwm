@@ -1,6 +1,7 @@
 #pragma once
 
 #include <X11/Xlib.h>
+#include <X11/Xatom.h>
 #include <X11/keysym.h>
 #include <iostream>
 #include <vector>
@@ -17,6 +18,7 @@ void debugme(const char* massage, Args... args){
 }
 
 /* Enum */
+enum { A_NET_SUPPORTING_WM_CHECK, A_NET_SUPPORTED, A_NET_WM_NAME, A_NET_WM_STATE, A_NET_WM_STATE_FULLSCREEN, A_UTF8STRING, A_TOTAL };
 enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS };
 enum LayoutCODE{ TILING_HORIZONTAL, TILING_VERTICAL };
 /* Arg */
@@ -42,7 +44,7 @@ struct Button{
 
 /* Client */
 struct Client{
-	char *name;
+	char *name = nullptr;
 	Window win;
 	Window root;
 	int x, y, width, height;
@@ -67,9 +69,10 @@ class Manager; class Events; class Functions; class Layout; class ClientList;
 struct Configuration;
 struct Variables{
 	Display *dpy;
-	Window root = None;
+	Window root = None, windowdummy = None;
 	int screen;
 	int width_m, height_m;
+	Atom atomsID[A_TOTAL];
 	bool running = true;
 	Manager *man;
 	std::unique_ptr<Functions> func;
@@ -127,6 +130,7 @@ void buttonpress(XButtonEvent &event);
 void maprequest(XMapRequestEvent &event);
 void destroynotify(XDestroyWindowEvent &event);
 void enternotify(XCrossingEvent &event);
+void clientmessage(XClientMessageEvent &event);
 };
 
 /* Functions class */

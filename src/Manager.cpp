@@ -18,9 +18,17 @@ Display *Manager::open(){
 }
 
 void Manager::init(){
-	using std::make_unique;
+	using std::make_unique, std::array;
 	auto &g = this->global;
 	
+	array<const char*, A_TOTAL> atoms_string = {
+		"_NET_SUPPORTING_WM_CHECK",
+		"_NET_SUPPORTED",
+		"_NET_WM_NAME",
+		"_NET_WM_STATE",
+		"_NET_WM_STATE_FULLSCREEN",
+		"_UTF8STRING",
+	};
 	int start, end, k, skip;
 	KeySym *syms = nullptr;
 	XSetWindowAttributes wa;
@@ -46,7 +54,11 @@ void Manager::init(){
 	g->height_m = DisplayHeight(g->dpy, g->screen);
 	g->selmon->tag = g->config->default_tag; // default tag
 	g->selmon->layout = g->config->default_layout; // default layout
-	
+
+	// Get atoms ID
+	for(int i = A_TOTAL; i; i--)
+		g->atomsID[i-1] = XInternAtom(g->dpy, atoms_string[i-1], false);
+
 	/* Grab Keys */
 	// Yang Dilakukan, untuk mengambil dan mengetahui rentang keycodes yang dapat digunakan nantinya di grab
 	XUngrabKey(g->dpy, AnyKey, AnyModifier, g->root);
@@ -58,9 +70,14 @@ void Manager::init(){
 			if(key.keysym == syms[ (k - start) * skip])
 				XGrabKey(g->dpy, (KeyCode)k, key.mod, g->root, true, GrabModeAsync, GrabModeAsync);
 	
-	// Change root window attributes
-	wa.event_mask = KeyPressMask|ButtonPressMask|PointerMotionMask\
-			        |SubstructureRedirectMask|SubstructureNotifyMask\
+	// Change root window attributes and its property
+	g->windowdummy = XCreateSimpleWindow(g->dpy, g->root, 0, 0, 1, 1, 0, 0, 0);
+	XChangeProperty(g->dpy, g->windowdummy, g->atomsID[A_NET_SUPPORTING_WM_CHECK], XA_WINDOW, 32, PropModeReplace, (unsigned char*)&g->windowdummy, 1);
+	XChangeProperty(g->dpy, g->windowdummy, g->atomsID[A_NET_WM_NAME], g->atomsID[A_UTF8STRING], 8, PropModeReplace, (unsigned char*)"kawigrwm", 8); /* window manager name */
+	XChangeProperty(g->dpy, g->root, g->atomsID[A_NET_SUPPORTING_WM_CHECK], XA_WINDOW, 32, PropModeReplace, (unsigned char*)&g->windowdummy, 1); /* my wm is support EWMH */
+	XChangeProperty(g->dpy, g->root, g->atomsID[A_NET_SUPPORTED], XA_ATOM, 32, PropModeReplace, (unsigned char*)g->atomsID, A_TOTAL); /* agar aplikasi X tahu, kalau kawigrwm support ini */
+	wa.event_mask = KeyPressMask|ButtonPressMask|PointerMotionMask
+			        |SubstructureRedirectMask|SubstructureNotifyMask
 	                |EnterWindowMask;
 	XChangeWindowAttributes(g->dpy, g->root, CWEventMask, &wa);
 	XSelectInput(g->dpy, g->root, wa.event_mask);
@@ -90,11 +107,12 @@ void Manager::run(){
 	while(g->running){
 		XNextEvent(g->dpy, &event);
 		switch(event.type){
-		case KeyPress     : events->keypress(event.xkey);break;
-		case ButtonPress  : events->buttonpress(event.xbutton);break;
-		case MapRequest   : events->maprequest(event.xmaprequest);break;
-		case DestroyNotify: events->destroynotify(event.xdestroywindow);break;
-		case EnterNotify  : events->enternotify(event.xcrossing);break;
+		case KeyPress      : events->keypress(event.xkey);break;
+		case ButtonPress   : events->buttonpress(event.xbutton);break;
+		case MapRequest    : events->maprequest(event.xmaprequest);break;
+		case DestroyNotify : events->destroynotify(event.xdestroywindow);break;
+		case EnterNotify   : events->enternotify(event.xcrossing);break;
+		case ClientMessage : events->clientmessage(event.xclient);break;
 		}
 	}
 }
@@ -115,7 +133,7 @@ void Manager::manage(Window w){
 	
 	Client *temp = clients->createNewClient(w);
 	XMapWindow(g->dpy, temp->win);
-	XSelectInput(g->dpy, w, EnterWindowMask|LeaveWindowMask); /* Agar dapat event dari child window dan dapat di proses */
+	XSelectInput(g->dpy, w, EnterWindowMask|StructureNotifyMask); /* Agar dapat event dari child window dan dapat di proses */
 	grabbuttons(temp->win);
 	arrange_window();
 	warp_pointer(temp->win, temp->width/2, temp->height/2);
