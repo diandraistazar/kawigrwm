@@ -171,15 +171,27 @@ void Manager::focus(Client *c){
 	selmon->select = c;
 }
 
-void Manager::map_or_unmap(std::string opt, ClientTG *which_tag){
+void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::initializer_list<Client*> blacklists){
 	auto &g = this->global;
 
-	for(Client *current = which_tag->client_head; current; current = current->next)
+
+	for(Client *current = which_tag->client_head; current; current = current->next){
+		bool letsContinue = false;
+		
+		for(const Client *client : blacklists){
+			if(client == current){
+				letsContinue = true;
+				break;
+			}
+		}
+		if(letsContinue) continue;
+
 		if(opt == "map")
-			XMapWindow(g->dpy, current->win);
+				XMapWindow(g->dpy, current->win);
 		else if(opt == "unmap")
-			XUnmapWindow(g->dpy, current->win);
+				XUnmapWindow(g->dpy, current->win);
 		else break;
+	}
 }
 
 void Manager::arrange_window(){
@@ -197,4 +209,37 @@ void Manager::arrange_window(){
 void Manager::warp_pointer(Window win, int width, int height){
 	auto &g = this->global;
 	XWarpPointer(g->dpy, None, win, 0, 0, 0, 0, width, height);
+}
+
+void Manager::set_fullscreen(Client *client, bool fullscreen){
+	auto &g = this->global;
+	auto &clients = g->clients;
+	auto &selmon = g->selmon;
+	auto &manager = g->man;
+
+	if(!client) return;
+
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
+
+	if(fullscreen){
+		XChangeProperty(g->dpy, client->win, g->atomsID[A_NET_WM_STATE], XA_ATOM, 32, PropModeReplace, (unsigned char*)&g->atomsID[A_NET_WM_STATE_FULLSCREEN], 1);
+		
+		client->fullscreen = true;
+		client->x = 0;
+		client->y = 0;
+		client->width = g->width_m;
+		client->height = g->height_m;
+
+		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
+		manager->map_or_unmap("unmap", current_tag, {client});
+		manager->focus(client);
+	}
+	else{
+		XChangeProperty(g->dpy, client->win, g->atomsID[A_NET_WM_STATE], XA_ATOM, 32, PropModeReplace, (unsigned char*)0, 0);
+		
+		client->fullscreen = false;
+		
+		manager->map_or_unmap("map", current_tag, {client});
+		manager->arrange_window();
+	}
 }

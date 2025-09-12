@@ -68,9 +68,40 @@ void Events::enternotify(XCrossingEvent &event){
 void Events::clientmessage(XClientMessageEvent &event){
 	auto &g = this->global;
 	auto &clients = g->clients;
+	auto &manager = g->man;
 
 	Client *client = clients->findClient(event.window, nullptr);
-	if(!client) return;
 
+	cm_debug(event, client); /* only debug */
+
+	if(!client) return;
+	if(event.message_type == g->atomsID[A_NET_WM_STATE]){
+		if(event.format == 32 && (Atom)event.data.l[1] == g->atomsID[A_NET_WM_STATE_FULLSCREEN])
+			manager->set_fullscreen(client, (event.data.l[0] != 0));
+	}
+}
+
+void Events::cm_debug(XClientMessageEvent &event, Client *client){
+	auto &g = this->global;
+
+	debugme("\nClient       : %s\n", (client ? client->name : "NOT_MANAGE_YET"));
+	debugme("Message_type : %s\n", XGetAtomName(g->dpy, event.message_type));
+	debugme("Format       : %d\n", event.format);
 	
+	if(event.format == 32){
+		for(int i = 0; i < 5; i++)
+			if(event.data.l[i] != 0)
+				debugme("Data(%d)      : %s (%ld)\n", i, XGetAtomName(g->dpy, (Atom)event.data.l[i]), event.data.l[i]);
+	}
+
+	else if(event.format == 16){
+		for(int i = 0; i < 10; i++)
+			if(event.data.s[i] != 0)
+				debugme("Data(%d)      : %s (%ld)\n", i, XGetAtomName(g->dpy, (Atom)event.data.s[i]), event.data.s[i]);
+	}
+
+	else if(event.format == 8){
+		for(int i = 0; i < 20; i++)
+				debugme("Data(%d)      : %c\n", i, event.data.b[i]);
+	}
 }

@@ -8,6 +8,7 @@
 #include <memory>
 #include <functional>
 #include <cstring>
+#include <initializer_list>
 #include <unistd.h>
 
 template <typename... Args>
@@ -47,6 +48,7 @@ struct Client{
 	char *name = nullptr;
 	Window win;
 	Window root;
+	bool fullscreen;
 	int x, y, width, height;
 	unsigned int tag;
 	Client *back = nullptr;
@@ -103,9 +105,10 @@ void grabbuttons(Window w);
 void manage(Window w);
 void unmanage(Client *c);
 void focus(Client *c);
-void map_or_unmap(std::string opt, ClientTG *which_tag);
+void map_or_unmap(std::string opt, ClientTG *which_tag, std::initializer_list<Client*> blacklists);
 void arrange_window();
 void warp_pointer(Window win, int width, int height);
+void set_fullscreen(Client *client, bool fullscreen);
 };
 
 /* Layout */
@@ -131,6 +134,8 @@ void maprequest(XMapRequestEvent &event);
 void destroynotify(XDestroyWindowEvent &event);
 void enternotify(XCrossingEvent &event);
 void clientmessage(XClientMessageEvent &event);
+private:
+void cm_debug(XClientMessageEvent &event, Client *client);
 };
 
 /* Functions class */

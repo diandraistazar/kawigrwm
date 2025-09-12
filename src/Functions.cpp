@@ -142,8 +142,8 @@ void Functions::change_workspace(const Arg &args){
 	   || tag_temp < 1
 	   || tag_temp > (int)clients->clients.size()) return;
 
-	manager->map_or_unmap("unmap", clients->clients[selmon->tag-1]);
-	manager->map_or_unmap("map", clients->clients[tag_temp-1]);
+	manager->map_or_unmap("unmap", clients->clients[selmon->tag-1], {});
+	manager->map_or_unmap("map", clients->clients[tag_temp-1], {});
 	selmon->tag = tag_temp;
 	manager->arrange_window();
 }
