@@ -4,6 +4,7 @@
 #include <X11/Xatom.h>
 #include <X11/keysym.h>
 #include <iostream>
+#include <ctime>
 #include <vector>
 #include <memory>
 #include <functional>
@@ -21,7 +22,7 @@ void debugme(const char* massage, Args... args){
 /* Enum */
 enum { A_NET_SUPPORTING_WM_CHECK, A_NET_SUPPORTED, A_NET_WM_NAME, A_NET_WM_STATE, A_NET_WM_STATE_FULLSCREEN, A_UTF8STRING, A_TOTAL };
 enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS };
-enum LayoutCODE{ TILING_HORIZONTAL, TILING_VERTICAL };
+enum LayoutCODE{ TILING_HORIZONTAL, TILING_VERTICAL, LAYOUTS_COUNT };
 /* Arg */
 union Arg{
 	const void *s;
@@ -116,7 +117,7 @@ class Layout{
 private:
 Variables *global;
 public:
-void (Layout::*layouts[2])(ClientTG*);
+void (Layout::*layouts[LAYOUTS_COUNT])(ClientTG*);
 Layout(Variables *global);
 void horizontal_tiling(ClientTG *tagsel);
 void vertical_tiling(ClientTG *tagsel);
@@ -164,7 +165,7 @@ std::vector<ClientTG*> clients;
 ClientList(Variables *global);
 void cleanup();
 Client *createNewClient(Window w);
-Client *findClient(Window w, ClientTG *current_tag);
+Client *findClient(std::string opt, unsigned char *data, ClientTG *current_tag);
 void deleteClient(Client *c);
 void moveClientToAnotherTag(Client *select, int i_dest_tag);
 private:

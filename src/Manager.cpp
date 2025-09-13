@@ -162,7 +162,6 @@ void Manager::focus(Client *c){
 	if(selmon->select == c) return;
 	if(c){
 		XSetInputFocus(g->dpy, c->win, RevertToPointerRoot, CurrentTime);
-		XRaiseWindow(g->dpy, c->win);
 	}
 	else{
 		XSetInputFocus(g->dpy, g->root, RevertToPointerRoot, CurrentTime);

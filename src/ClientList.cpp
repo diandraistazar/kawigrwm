@@ -40,7 +40,7 @@ Client *ClientList::createNewClient(Window w){
 	return new_client;
 }
 
-Client *ClientList::findClient(Window w, ClientTG *current_tag){
+Client *ClientList::findClient(std::string opt, unsigned char *data, ClientTG *current_tag){
 	auto &g = this->global;
 	auto &clients = g->clients;
 
@@ -48,12 +48,14 @@ Client *ClientList::findClient(Window w, ClientTG *current_tag){
 
 	if(current_tag){
 		for(temp = current_tag->client_head; temp; temp = temp->next)
-			if(temp->win == w) return temp;
+			if((opt == "win" && temp->win == *(Window*)data))
+				return temp;
 	}
 	else
 		for(int i = clients->clients.size(); i; i--){
-			temp = findClient(w, clients->clients[i-1]);
-			if(temp) return temp;
+			temp = findClient(opt, data, clients->clients[i-1]);
+			if(temp)
+				return temp;
 		}
 	return nullptr;
 }
@@ -126,4 +128,5 @@ void ClientList::assign(Client *c, Window w){
 	c->y = wa.y;
 	c->width = g->width_m;
 	c->height = g->height_m;
+	c->fullscreen = false;
 }

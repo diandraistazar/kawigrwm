@@ -42,7 +42,7 @@ void Events::maprequest(XMapRequestEvent &event){
 	auto &manager = g->man;
 	auto &clients = g->clients;
 	
-	if(!clients->findClient(event.window, nullptr))
+	if(!clients->findClient("win", (unsigned char*)&event.window, nullptr))
 		manager->manage(event.window);
 }
 
@@ -52,7 +52,7 @@ void Events::destroynotify(XDestroyWindowEvent &event){
 	auto &clients = g->clients;
 	
 	Client *c = nullptr;
-	if((c = g->clients->findClient(event.window, clients->clients[g->selmon->tag-1])))
+	if((c = g->clients->findClient("win", (unsigned char*)&event.window, clients->clients[g->selmon->tag-1])))
 		manager->unmanage(c);
 }
 
@@ -60,9 +60,12 @@ void Events::enternotify(XCrossingEvent &event){
 	auto &g = this->global;
 	auto &manager = g->man;
 	auto &clients = g->clients;
-	
-	Client *c = event.window != g->root ? g->clients->findClient(event.window, clients->clients[g->selmon->tag-1]) : nullptr;
-	manager->focus(c);
+	auto &selmon = g->selmon;
+
+	Client *client = nullptr;
+	if(event.window != g->root)
+		client = clients->findClient("win", (unsigned char*)&event.window, clients->clients[selmon->tag-1]);
+	manager->focus(client);
 }
 
 void Events::clientmessage(XClientMessageEvent &event){
@@ -70,7 +73,7 @@ void Events::clientmessage(XClientMessageEvent &event){
 	auto &clients = g->clients;
 	auto &manager = g->man;
 
-	Client *client = clients->findClient(event.window, nullptr);
+	Client *client = clients->findClient("win", (unsigned char*)&event.window, nullptr);
 
 	cm_debug(event, client); /* only debug */
 
@@ -83,8 +86,16 @@ void Events::clientmessage(XClientMessageEvent &event){
 
 void Events::cm_debug(XClientMessageEvent &event, Client *client){
 	auto &g = this->global;
+	
+	time_t current_time;
+	time(&current_time);
+	char format_string_time[] = "[%H:%M:%S]";
+	char string_time[20] = {};
 
-	debugme("\nClient       : %s\n", (client ? client->name : "NOT_MANAGE_YET"));
+	strftime(string_time, sizeof(format_string_time), format_string_time, localtime(&current_time));
+
+	debugme("\n%s\n", string_time);
+	debugme("Client       : %s\n", (client ? client->name : "NOT_MANAGE_YET"));
 	debugme("Message_type : %s\n", XGetAtomName(g->dpy, event.message_type));
 	debugme("Format       : %d\n", event.format);
 	

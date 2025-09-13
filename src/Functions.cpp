@@ -36,7 +36,7 @@ void Functions::move_and_resize_window(const Arg &args){
 	auto &g = this->global;
 	auto &selmon = g->selmon;
 	
-	if(!selmon->select) return;
+	if(!selmon->select || selmon->select->fullscreen) return;
 
 	// deklerasi variabel selected tipe std::functions, yang berfungsi menyimpan berbagai object yang dapat dipanggil,
 	// seperti functions, lambda, method, atau pointer fungsi
@@ -104,21 +104,21 @@ void Functions::adjust_focus(const Arg &args){
 	
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *temp = nullptr;
-
-	if(selmon->select){
+	
+	if(current_tag->count <= 1 || selmon->select->fullscreen) return;
+	
+	if(!selmon->select)
+		temp = current_tag->client_head;
+	else{
 		if(args.i == -1)
 			temp = selmon->select->back ? selmon->select->back : current_tag->client_tail;
 		else if(args.i == 1 )
 			temp = selmon->select->next ? selmon->select->next : current_tag->client_head;
 	}
-	else
-		temp = current_tag->client_head;
 
-	if(!temp || temp == selmon->select) return;
 	// Membungkus pointer dengan area, jika mencapai batas area, kita dapat memindahkan posisi pointer ke dst_x & dst_y
 	// Pokoknya, pointer di bungkus dalam suatu area, dan dapat memanipulasi pergerakan pointer di area tersebut
 	manager->warp_pointer(temp->win, temp->width/2, temp->height/2);
-	manager->focus(temp);
 }
 
 void Functions::change_workspace(const Arg &args){
@@ -144,6 +144,7 @@ void Functions::change_workspace(const Arg &args){
 
 	manager->map_or_unmap("unmap", clients->clients[selmon->tag-1], {});
 	manager->map_or_unmap("map", clients->clients[tag_temp-1], {});
+	
 	selmon->tag = tag_temp;
 	manager->arrange_window();
 }
