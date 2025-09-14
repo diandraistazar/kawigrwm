@@ -95,6 +95,10 @@ void ClientList::removeClientFromTag(Client *select, ClientTG *tagsel){
 
 	select->back = nullptr;
 	select->next = nullptr;
+	
+	if(select == tagsel->client_fullscreen)
+		tagsel->client_fullscreen = nullptr;
+
 	tagsel->count--;
 }
 
@@ -109,6 +113,10 @@ void ClientList::addClientToTag(Client *select, ClientTG *tagsel){
 		tagsel->client_head = select;
 
 	tagsel->client_tail = select;
+	
+	if(select->fullscreen)
+		tagsel->client_fullscreen = select;
+
 	tagsel->count++;
 }
 
@@ -128,5 +136,15 @@ void ClientList::assign(Client *c, Window w){
 	c->y = wa.y;
 	c->width = g->width_m;
 	c->height = g->height_m;
-	c->fullscreen = false;
+}
+
+void ClientList::debug_client(Client *client, const char* info){
+	debugme("\n[%s]\n", info);
+	debugme("Client  : %s\n", client->name);
+	debugme("win     : %ld\n", client->win);
+	debugme("root    : %ld\n", client->root);
+	debugme("fullscrn: %s\n", client->fullscreen ? "true" : "false");
+	debugme("x & y   : %d & %d\n", client->x, client->y);
+	debugme("w & h   : %d & %d\n", client->width, client->height);
+	debugme("tag     : %d\n", client->tag);
 }

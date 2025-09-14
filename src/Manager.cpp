@@ -139,14 +139,21 @@ void Manager::manage(Window w){
 	warp_pointer(temp->win, temp->width/2, temp->height/2);
 	focus(temp);
 	XSync(g->dpy, false);
+
+	clients->debug_client(temp, "Manage");
 }
 
 void Manager::unmanage(Client *c){
 	auto &g = this->global;
 	auto &clients = g->clients;
+	auto &selmon = g->selmon;
 	
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *next_select = c->back ? c->back : c->next;
 	
+	clients->debug_client(c, "Un-Manage");
+	if(c->fullscreen)
+		current_tag->client_fullscreen = nullptr;
 	clients->deleteClient(c);
 	arrange_window();
 	if(next_select)
@@ -160,30 +167,41 @@ void Manager::focus(Client *c){
 	auto &selmon = this->global->selmon;
 	
 	if(selmon->select == c) return;
-	if(c){
-		XSetInputFocus(g->dpy, c->win, RevertToPointerRoot, CurrentTime);
-	}
-	else{
-		XSetInputFocus(g->dpy, g->root, RevertToPointerRoot, CurrentTime);
-	}
+	XSetInputFocus(g->dpy, (c ? c->win : g->root), RevertToPointerRoot, CurrentTime);
 	selmon->prev_select = selmon->select;
 	selmon->select = c;
+
+	debugme("\n[focus]\n");
+	debugme("select   : %s\n", selmon->select ? selmon->select->name : "root");
+	if(selmon->select)
+		g->clients->debug_client(selmon->select, "focus");
 }
 
-void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::initializer_list<Client*> blacklists){
+void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::string which, std::initializer_list<Client*> lists){
 	auto &g = this->global;
 
-
 	for(Client *current = which_tag->client_head; current; current = current->next){
-		bool letsContinue = false;
-		
-		for(const Client *client : blacklists){
-			if(client == current){
-				letsContinue = true;
+		bool continue_bool = false;
+
+		for(const Client *client : lists){
+			if(which == "none")
 				break;
+			else if(which == "blacklist"){
+				if(client == current){
+					continue_bool = true;
+					break;
+				}
+			}
+			else if(which == "whitelist"){
+				if(client != current){
+					continue_bool = true;
+					break;
+				}
 			}
 		}
-		if(letsContinue) continue;
+					
+		if(continue_bool)
+			continue;
 
 		if(opt == "map")
 				XMapWindow(g->dpy, current->win);
@@ -201,6 +219,11 @@ void Manager::arrange_window(){
 	
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 
+	if(current_tag->client_fullscreen){
+		((g->layout.get())->*layouts[FULLSCREEN_LAYOUT])(current_tag);
+		return;
+	}
+
 	if(current_tag->count >= 1)
 		((g->layout.get())->*layouts[selmon->layout])(current_tag);
 }
@@ -214,7 +237,6 @@ void Manager::set_fullscreen(Client *client, bool fullscreen){
 	auto &g = this->global;
 	auto &clients = g->clients;
 	auto &selmon = g->selmon;
-	auto &manager = g->man;
 
 	if(!client) return;
 
@@ -228,17 +250,19 @@ void Manager::set_fullscreen(Client *client, bool fullscreen){
 		client->y = 0;
 		client->width = g->width_m;
 		client->height = g->height_m;
-
+		current_tag->client_fullscreen = client;
+		
 		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
-		manager->map_or_unmap("unmap", current_tag, {client});
-		manager->focus(client);
+		map_or_unmap("unmap", current_tag, "blacklist", {client});
+		focus(client);
 	}
 	else{
 		XChangeProperty(g->dpy, client->win, g->atomsID[A_NET_WM_STATE], XA_ATOM, 32, PropModeReplace, (unsigned char*)0, 0);
 		
 		client->fullscreen = false;
+		current_tag->client_fullscreen = nullptr;
 		
-		manager->map_or_unmap("map", current_tag, {client});
-		manager->arrange_window();
+		map_or_unmap("map", current_tag, "blacklist", {client});
+		arrange_window();
 	}
 }

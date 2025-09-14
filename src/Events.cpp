@@ -82,6 +82,7 @@ void Events::clientmessage(XClientMessageEvent &event){
 		if(event.format == 32 && (Atom)event.data.l[1] == g->atomsID[A_NET_WM_STATE_FULLSCREEN])
 			manager->set_fullscreen(client, (event.data.l[0] != 0));
 	}
+	clients->debug_client(client, "ClientMessage");
 }
 
 void Events::cm_debug(XClientMessageEvent &event, Client *client){
@@ -89,16 +90,21 @@ void Events::cm_debug(XClientMessageEvent &event, Client *client){
 	
 	time_t current_time;
 	time(&current_time);
-	char format_string_time[] = "[%H:%M:%S]";
+	char format_string_time[] = "%H:%M:%S";
 	char string_time[20] = {};
 
 	strftime(string_time, sizeof(format_string_time), format_string_time, localtime(&current_time));
 
-	debugme("\n%s\n", string_time);
-	debugme("Client       : %s\n", (client ? client->name : "NOT_MANAGE_YET"));
-	debugme("Message_type : %s\n", XGetAtomName(g->dpy, event.message_type));
-	debugme("Format       : %d\n", event.format);
-	
+	debugme(
+	"\n[%s]\n"
+	"Client       : %s\n"
+	"Message_type : %s\n"
+	"Format       : %d\n",
+	string_time,
+	client ? client->name : "NOT_MANAGE_YET",
+	XGetAtomName(g->dpy, event.message_type),
+	event.format);
+
 	if(event.format == 32){
 		for(int i = 0; i < 5; i++)
 			if(event.data.l[i] != 0)

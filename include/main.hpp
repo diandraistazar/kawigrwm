@@ -22,7 +22,7 @@ void debugme(const char* massage, Args... args){
 /* Enum */
 enum { A_NET_SUPPORTING_WM_CHECK, A_NET_SUPPORTED, A_NET_WM_NAME, A_NET_WM_STATE, A_NET_WM_STATE_FULLSCREEN, A_UTF8STRING, A_TOTAL };
 enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS };
-enum LayoutCODE{ TILING_HORIZONTAL, TILING_VERTICAL, LAYOUTS_COUNT };
+enum LayoutCODE{ TILING_HORIZONTAL_LAYOUT, TILING_VERTICAL_LAYOUT, FULLSCREEN_LAYOUT, LAYOUTS_COUNT };
 /* Arg */
 union Arg{
 	const void *s;
@@ -49,7 +49,7 @@ struct Client{
 	char *name = nullptr;
 	Window win;
 	Window root;
-	bool fullscreen;
+	bool fullscreen = false;
 	int x, y, width, height;
 	unsigned int tag;
 	Client *back = nullptr;
@@ -58,6 +58,7 @@ struct Client{
 struct ClientTG{
 	Client *client_head = nullptr;
 	Client *client_tail = nullptr;
+	Client *client_fullscreen = nullptr;
 	unsigned int count;
 };
 /* Monitor */
@@ -106,7 +107,7 @@ void grabbuttons(Window w);
 void manage(Window w);
 void unmanage(Client *c);
 void focus(Client *c);
-void map_or_unmap(std::string opt, ClientTG *which_tag, std::initializer_list<Client*> blacklists);
+void map_or_unmap(std::string opt, ClientTG *which_tag, std::string which, std::initializer_list<Client*> lists);
 void arrange_window();
 void warp_pointer(Window win, int width, int height);
 void set_fullscreen(Client *client, bool fullscreen);
@@ -121,6 +122,7 @@ void (Layout::*layouts[LAYOUTS_COUNT])(ClientTG*);
 Layout(Variables *global);
 void horizontal_tiling(ClientTG *tagsel);
 void vertical_tiling(ClientTG *tagsel);
+void fullscreen(ClientTG *tagsel);
 };
 
 /* Events class */
@@ -135,7 +137,6 @@ void maprequest(XMapRequestEvent &event);
 void destroynotify(XDestroyWindowEvent &event);
 void enternotify(XCrossingEvent &event);
 void clientmessage(XClientMessageEvent &event);
-private:
 void cm_debug(XClientMessageEvent &event, Client *client);
 };
 
@@ -154,6 +155,8 @@ void change_workspace(const Arg &args);
 void move_win_to_another_workspace(const Arg &args);
 void change_layout(const Arg &args);
 void adjust_gaps_size(const Arg &args);
+private:
+void debug_workspace(const char* msg);
 };
 
 /* ClientList */
@@ -168,6 +171,7 @@ Client *createNewClient(Window w);
 Client *findClient(std::string opt, unsigned char *data, ClientTG *current_tag);
 void deleteClient(Client *c);
 void moveClientToAnotherTag(Client *select, int i_dest_tag);
+void debug_client(Client *client, const char* info);
 private:
 void removeClientFromTag(Client *select, ClientTG *tagsel);
 void addClientToTag(Client *select, ClientTG *dest_tag);

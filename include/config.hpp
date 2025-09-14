@@ -10,10 +10,10 @@ const unsigned int default_tag = 1;
 const unsigned int tags = 4;
 
 /*Layouts*/
-const LayoutCODE default_layout = TILING_HORIZONTAL;
+const LayoutCODE default_layout = TILING_HORIZONTAL_LAYOUT;
 const vector<LayoutCODE> layouts = {
-	TILING_HORIZONTAL,
-	TILING_VERTICAL,
+	TILING_HORIZONTAL_LAYOUT,
+	TILING_VERTICAL_LAYOUT,
 };
 
 /* Modifers */

@@ -35,6 +35,7 @@ void Functions::kill(){
 void Functions::move_and_resize_window(const Arg &args){
 	auto &g = this->global;
 	auto &selmon = g->selmon;
+	auto &clients = g->clients;
 	
 	if(!selmon->select || selmon->select->fullscreen) return;
 
@@ -105,7 +106,7 @@ void Functions::adjust_focus(const Arg &args){
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *temp = nullptr;
 	
-	if(current_tag->count <= 1 || selmon->select->fullscreen) return;
+	if(current_tag->count <= 1 || (selmon->select && selmon->select->fullscreen)) return;
 	
 	if(!selmon->select)
 		temp = current_tag->client_head;
@@ -128,7 +129,8 @@ void Functions::change_workspace(const Arg &args){
 	auto &clients = g->clients;
 
 	int tag_temp = selmon->tag;
-	
+	ClientTG *source_tag, *dest_tag;
+
 	switch(args.i){
 		case -2: tag_temp -= 1;
 			break;
@@ -142,11 +144,20 @@ void Functions::change_workspace(const Arg &args){
 	   || tag_temp < 1
 	   || tag_temp > (int)clients->clients.size()) return;
 
-	manager->map_or_unmap("unmap", clients->clients[selmon->tag-1], {});
-	manager->map_or_unmap("map", clients->clients[tag_temp-1], {});
+	source_tag = clients->clients[selmon->tag-1];
+	dest_tag = clients->clients[tag_temp-1];
+
+	debug_workspace("change_workspace");
+	manager->map_or_unmap("unmap", source_tag, "none", {});
 	
+	if(dest_tag->client_fullscreen)
+		manager->map_or_unmap("map", dest_tag, "whitelist", {dest_tag->client_fullscreen});
+	else
+		manager->map_or_unmap("map", dest_tag, "none", {});
+
 	selmon->tag = tag_temp;
 	manager->arrange_window();
+
 }
 
 void Functions::move_win_to_another_workspace(const Arg &args){
@@ -161,9 +172,11 @@ void Functions::move_win_to_another_workspace(const Arg &args){
 	   || args.i > (int)clients->clients.size())
 		return;
 
+	debug_workspace("move_win_to_another_workspace");
 	g->clients->moveClientToAnotherTag(selmon->select, args.i);
-	XUnmapWindow(g->dpy, selmon->select->win);
+	manager->map_or_unmap("unmap", clients->clients[selmon->select->tag-1], "whitelist", {selmon->select});
 	manager->arrange_window();
+
 }
 
 void Functions::change_layout(const Arg &args){
@@ -194,4 +207,20 @@ void Functions::adjust_gaps_size(const Arg &args){
 		config->gaps = config->minmax_gaps[1];
 
 	manager->arrange_window();
+}
+
+void Functions::debug_workspace(const char* msg){
+	auto &g = this->global;
+	auto &selmon = g->selmon;
+	auto &clients = g->clients;
+
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
+
+	debugme("\n[%s]\n", msg);
+	debugme("tag    : %d\n", selmon->tag);
+	debugme("head   : %s\n", current_tag->client_head ? current_tag->client_head->name : "nullptr");
+	debugme("tail   : %s\n", current_tag->client_tail ? current_tag->client_tail->name : "nullptr");
+	debugme("full   : %s\n", current_tag->client_fullscreen ? current_tag->client_fullscreen->name : "nullptr");
+	debugme("count  : %d\n", current_tag->count);
+	debugme("select : %s\n", selmon->select ? selmon->select->name : "nullptr");
 }

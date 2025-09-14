@@ -1,8 +1,9 @@
 #include "../include/main.hpp"
 
 Layout::Layout(Variables *global) : global(global){
-	layouts[TILING_HORIZONTAL] = &Layout::horizontal_tiling;
-	layouts[TILING_VERTICAL] = &Layout::vertical_tiling;
+	layouts[TILING_HORIZONTAL_LAYOUT] = &Layout::horizontal_tiling;
+	layouts[TILING_VERTICAL_LAYOUT] = &Layout::vertical_tiling;
+	layouts[FULLSCREEN_LAYOUT] = &Layout::fullscreen;
 }
 
 void Layout::horizontal_tiling(ClientTG *tagsel){
@@ -40,4 +41,11 @@ void Layout::vertical_tiling(ClientTG *tagsel){
 		XMoveResizeWindow(g->dpy, selected->win, selected->x, selected->y, selected->width, selected->height);
 		i--;
 	}
+}
+
+void Layout::fullscreen(ClientTG *tagsel){
+	auto &g = this->global;
+
+	Client *selected = tagsel->client_fullscreen;
+	XMoveResizeWindow(g->dpy, selected->win, 0, 0, g->width_m, g->height_m);
 }
