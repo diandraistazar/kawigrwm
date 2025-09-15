@@ -109,11 +109,11 @@ void ClientList::addClientToTag(Client *select, ClientTG *tagsel){
 		tagsel->client_tail->next = select;
 		select->back = tagsel->client_tail;
 	}
-	else
+	else{
 		tagsel->client_head = select;
+	}
 
 	tagsel->client_tail = select;
-	
 	if(select->fullscreen)
 		tagsel->client_fullscreen = select;
 
@@ -122,7 +122,6 @@ void ClientList::addClientToTag(Client *select, ClientTG *tagsel){
 
 void ClientList::assign(Client *c, Window w){
 	auto &g = this->global;
-
 	if(!c) return;
 
 	XWindowAttributes wa;

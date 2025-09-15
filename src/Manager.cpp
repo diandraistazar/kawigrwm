@@ -130,14 +130,20 @@ void Manager::grabbuttons(Window w){
 void Manager::manage(Window w){
 	auto &g = this->global;
 	auto &clients = g->clients;
+	auto &selmon = g->selmon;
 	
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *temp = clients->createNewClient(w);
-	XMapWindow(g->dpy, temp->win);
+
+	if(!current_tag->client_fullscreen){
+		map_or_unmap("map", current_tag, "whitelist", {temp});
+		arrange_window(current_tag);
+		warp_pointer(temp->win, temp->width/2, temp->height/2);
+		focus(temp);
+	}
 	XSelectInput(g->dpy, w, EnterWindowMask|StructureNotifyMask); /* Agar dapat event dari child window dan dapat di proses */
 	grabbuttons(temp->win);
-	arrange_window();
-	warp_pointer(temp->win, temp->width/2, temp->height/2);
-	focus(temp);
+
 	XSync(g->dpy, false);
 
 	clients->debug_client(temp, "Manage");
@@ -152,10 +158,8 @@ void Manager::unmanage(Client *c){
 	Client *next_select = c->back ? c->back : c->next;
 	
 	clients->debug_client(c, "Un-Manage");
-	if(c->fullscreen)
-		current_tag->client_fullscreen = nullptr;
 	clients->deleteClient(c);
-	arrange_window();
+	arrange_window(current_tag);
 	if(next_select)
 		warp_pointer(next_select->win, next_select->width/2, next_select->height/2);
 	focus(next_select);
@@ -177,22 +181,22 @@ void Manager::focus(Client *c){
 		g->clients->debug_client(selmon->select, "focus");
 }
 
-void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::string which, std::initializer_list<Client*> lists){
+void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::string list_mode, std::initializer_list<Client*> lists){
 	auto &g = this->global;
 
 	for(Client *current = which_tag->client_head; current; current = current->next){
 		bool continue_bool = false;
 
 		for(const Client *client : lists){
-			if(which == "none")
+			if(list_mode == "none")
 				break;
-			else if(which == "blacklist"){
+			else if(list_mode == "blacklist"){
 				if(client == current){
 					continue_bool = true;
 					break;
 				}
 			}
-			else if(which == "whitelist"){
+			else if(list_mode == "whitelist"){
 				if(client != current){
 					continue_bool = true;
 					break;
@@ -211,21 +215,18 @@ void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::string whi
 	}
 }
 
-void Manager::arrange_window(){
+void Manager::arrange_window(ClientTG *tagsel){
 	auto &g = this->global;
 	auto &selmon = g->selmon;
-	auto &clients = g->clients;
 	auto &layouts = g->layout->layouts;
 	
-	ClientTG *current_tag = clients->clients[selmon->tag-1];
-
-	if(current_tag->client_fullscreen){
-		((g->layout.get())->*layouts[FULLSCREEN_LAYOUT])(current_tag);
+	if(tagsel->client_fullscreen){
+		((g->layout.get())->*layouts[FULLSCREEN_LAYOUT])(tagsel);
 		return;
 	}
 
-	if(current_tag->count >= 1)
-		((g->layout.get())->*layouts[selmon->layout])(current_tag);
+	if(tagsel->count >= 1)
+		((g->layout.get())->*layouts[selmon->layout])(tagsel);
 }
 
 void Manager::warp_pointer(Window win, int width, int height){
@@ -245,15 +246,15 @@ void Manager::set_fullscreen(Client *client, bool fullscreen){
 	if(fullscreen){
 		XChangeProperty(g->dpy, client->win, g->atomsID[A_NET_WM_STATE], XA_ATOM, 32, PropModeReplace, (unsigned char*)&g->atomsID[A_NET_WM_STATE_FULLSCREEN], 1);
 		
-		client->fullscreen = true;
 		client->x = 0;
 		client->y = 0;
 		client->width = g->width_m;
 		client->height = g->height_m;
+		client->fullscreen = true;
 		current_tag->client_fullscreen = client;
 		
-		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
 		map_or_unmap("unmap", current_tag, "blacklist", {client});
+		arrange_window(current_tag);
 		focus(client);
 	}
 	else{
@@ -263,6 +264,6 @@ void Manager::set_fullscreen(Client *client, bool fullscreen){
 		current_tag->client_fullscreen = nullptr;
 		
 		map_or_unmap("map", current_tag, "blacklist", {client});
-		arrange_window();
+		arrange_window(current_tag);
 	}
 }
