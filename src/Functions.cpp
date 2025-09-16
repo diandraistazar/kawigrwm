@@ -169,7 +169,8 @@ void Functions::move_win_to_another_workspace(const Arg &args){
 	// checking
 	if(!selmon->select
 	   || args.i < 1
-	   || args.i > (int)clients->clients.size())
+	   || args.i > (int)clients->clients.size()
+	   || args.i == (int)selmon->tag)
 		return;
 
 	debug_workspace("move_win_to_another_workspace");

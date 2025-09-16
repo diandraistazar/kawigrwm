@@ -86,7 +86,7 @@ void Manager::init(){
 
 void Manager::cleanup(){
 	auto &g = this->global;
-	
+
 	// Delete clients memory 
 	g->clients->cleanup();
 
@@ -135,15 +135,15 @@ void Manager::manage(Window w){
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *temp = clients->createNewClient(w);
 
+	XSelectInput(g->dpy, w, EnterWindowMask|StructureNotifyMask); /* Agar dapat event dari child window dan dapat di proses */
+	grabbuttons(temp->win);
 	if(!current_tag->client_fullscreen){
 		map_or_unmap("map", current_tag, "whitelist", {temp});
 		arrange_window(current_tag);
 		warp_pointer(temp->win, temp->width/2, temp->height/2);
 		focus(temp);
 	}
-	XSelectInput(g->dpy, w, EnterWindowMask|StructureNotifyMask); /* Agar dapat event dari child window dan dapat di proses */
-	grabbuttons(temp->win);
-
+	
 	XSync(g->dpy, false);
 
 	clients->debug_client(temp, "Manage");

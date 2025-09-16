@@ -65,6 +65,9 @@ void Events::enternotify(XCrossingEvent &event){
 	Client *client = nullptr;
 	if(event.window != g->root)
 		client = clients->findClient("win", (unsigned char*)&event.window, clients->clients[selmon->tag-1]);
+	
+	debugme("\n[enternotify]\nTujuan: %s\n", client ? client->name : "root");
+
 	manager->focus(client);
 }
 
