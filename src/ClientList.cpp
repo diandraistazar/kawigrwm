@@ -44,12 +44,16 @@ Client *ClientList::findClient(std::string opt, unsigned char *data, ClientTG *c
 	auto &g = this->global;
 	auto &clients = g->clients;
 
+	int index = 0;
 	Client *temp = nullptr;
 
 	if(current_tag){
-		for(temp = current_tag->client_head; temp; temp = temp->next)
-			if((opt == "win" && temp->win == *(Window*)data))
+		for(temp = current_tag->client_head; temp; temp = temp->next){
+			if((opt == "win" && temp->win == *(Window*)data)
+			|| (opt == "index" && index == *(int*)data))
 				return temp;
+			index++;
+			}
 	}
 	else
 		for(int i = clients->clients.size(); i; i--){

@@ -3,6 +3,7 @@
 Layout::Layout(Variables *global) : global(global){
 	layouts[TILING_HORIZONTAL_LAYOUT] = &Layout::horizontal_tiling;
 	layouts[TILING_VERTICAL_LAYOUT] = &Layout::vertical_tiling;
+	layouts[TILING_BOX_LAYOUT] = &Layout::box_tiling;
 	layouts[FULLSCREEN_LAYOUT] = &Layout::fullscreen;
 }
 
@@ -48,4 +49,31 @@ void Layout::fullscreen(ClientTG *tagsel){
 
 	Client *selected = tagsel->client_fullscreen;
 	XMoveResizeWindow(g->dpy, selected->win, 0, 0, g->width_m, g->height_m);
+}
+
+void Layout::box_tiling(ClientTG *tagsel){
+	auto &g = this->global;
+
+	int max_length = 2;
+	int levels = 0, index = 0;
+	int levels_calculate = ((tagsel->count / max_length) + (tagsel->count % max_length != 0 ? 1 : 0));
+	int horizontal = g->width_m / max_length;
+	int vertical = g->height_m / levels_calculate;
+	int horizontal_remains = g->width_m % max_length;
+	int vertical_remains = g->height_m % levels_calculate;
+
+	for(Client *client = tagsel->client_head; client; client = client->next){
+		if(index == max_length){
+			index = 0;
+			levels++;
+		}
+
+		client->x = index * horizontal;
+		client->y = levels * vertical;
+		client->width = horizontal;
+		client->height = vertical;
+
+		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
+		index++;
+	}
 }

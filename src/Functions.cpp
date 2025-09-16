@@ -146,7 +146,6 @@ void Functions::change_workspace(const Arg &args){
 	source_tag = clients->clients[selmon->tag-1];
 	dest_tag = clients->clients[tag_temp-1];
 
-	debug_workspace("change_workspace");
 	manager->map_or_unmap("unmap", source_tag, "none", {});
 	
 	if(dest_tag->client_fullscreen)
@@ -173,11 +172,9 @@ void Functions::move_win_to_another_workspace(const Arg &args){
 	   || args.i == (int)selmon->tag)
 		return;
 
-	debug_workspace("move_win_to_another_workspace");
 	clients->moveClientToAnotherTag(selmon->select, args.i);
 	manager->map_or_unmap("unmap", current_tag, "whitelist", {selmon->select});
 	manager->arrange_window(current_tag);
-
 }
 
 void Functions::change_layout(const Arg &args){
@@ -215,20 +212,4 @@ void Functions::adjust_gaps_size(const Arg &args){
 		config->gaps = config->minmax_gaps[1];
 
 	manager->arrange_window(current_tag);
-}
-
-void Functions::debug_workspace(const char* msg){
-	auto &g = this->global;
-	auto &selmon = g->selmon;
-	auto &clients = g->clients;
-
-	ClientTG *current_tag = clients->clients[selmon->tag-1];
-
-	debugme("\n[%s]\n", msg);
-	debugme("tag    : %d\n", selmon->tag);
-	debugme("head   : %s\n", current_tag->client_head ? current_tag->client_head->name : "nullptr");
-	debugme("tail   : %s\n", current_tag->client_tail ? current_tag->client_tail->name : "nullptr");
-	debugme("full   : %s\n", current_tag->client_fullscreen ? current_tag->client_fullscreen->name : "nullptr");
-	debugme("count  : %d\n", current_tag->count);
-	debugme("select : %s\n", selmon->select ? selmon->select->name : "nullptr");
 }

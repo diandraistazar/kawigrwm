@@ -14,6 +14,7 @@ const LayoutCODE default_layout = TILING_HORIZONTAL_LAYOUT;
 const vector<LayoutCODE> layouts = {
 	TILING_HORIZONTAL_LAYOUT,
 	TILING_VERTICAL_LAYOUT,
+	TILING_BOX_LAYOUT,
 };
 
 /* Modifers */

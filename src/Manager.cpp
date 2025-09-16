@@ -145,8 +145,6 @@ void Manager::manage(Window w){
 	}
 	
 	XSync(g->dpy, false);
-
-	clients->debug_client(temp, "Manage");
 }
 
 void Manager::unmanage(Client *c){
@@ -157,7 +155,6 @@ void Manager::unmanage(Client *c){
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *next_select = c->back ? c->back : c->next;
 	
-	clients->debug_client(c, "Un-Manage");
 	clients->deleteClient(c);
 	arrange_window(current_tag);
 	if(next_select)
@@ -174,11 +171,6 @@ void Manager::focus(Client *c){
 	XSetInputFocus(g->dpy, (c ? c->win : g->root), RevertToPointerRoot, CurrentTime);
 	selmon->prev_select = selmon->select;
 	selmon->select = c;
-
-	debugme("\n[focus]\n");
-	debugme("select   : %s\n", selmon->select ? selmon->select->name : "root");
-	if(selmon->select)
-		g->clients->debug_client(selmon->select, "focus");
 }
 
 void Manager::map_or_unmap(std::string opt, ClientTG *which_tag, std::string list_mode, std::initializer_list<Client*> lists){

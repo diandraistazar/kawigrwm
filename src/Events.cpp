@@ -66,8 +66,6 @@ void Events::enternotify(XCrossingEvent &event){
 	if(event.window != g->root)
 		client = clients->findClient("win", (unsigned char*)&event.window, clients->clients[selmon->tag-1]);
 	
-	debugme("\n[enternotify]\nTujuan: %s\n", client ? client->name : "root");
-
 	manager->focus(client);
 }
 
@@ -78,50 +76,9 @@ void Events::clientmessage(XClientMessageEvent &event){
 
 	Client *client = clients->findClient("win", (unsigned char*)&event.window, nullptr);
 
-	cm_debug(event, client); /* only debug */
-
 	if(!client) return;
 	if(event.message_type == g->atomsID[A_NET_WM_STATE]){
 		if(event.format == 32 && (Atom)event.data.l[1] == g->atomsID[A_NET_WM_STATE_FULLSCREEN])
 			manager->set_fullscreen(client, (event.data.l[0] != 0));
-	}
-	clients->debug_client(client, "ClientMessage");
-}
-
-void Events::cm_debug(XClientMessageEvent &event, Client *client){
-	auto &g = this->global;
-	
-	time_t current_time;
-	time(&current_time);
-	char format_string_time[] = "%H:%M:%S";
-	char string_time[20] = {};
-
-	strftime(string_time, sizeof(format_string_time), format_string_time, localtime(&current_time));
-
-	debugme(
-	"\n[%s]\n"
-	"Client       : %s\n"
-	"Message_type : %s\n"
-	"Format       : %d\n",
-	string_time,
-	client ? client->name : "NOT_MANAGE_YET",
-	XGetAtomName(g->dpy, event.message_type),
-	event.format);
-
-	if(event.format == 32){
-		for(int i = 0; i < 5; i++)
-			if(event.data.l[i] != 0)
-				debugme("Data(%d)      : %s (%ld)\n", i, XGetAtomName(g->dpy, (Atom)event.data.l[i]), event.data.l[i]);
-	}
-
-	else if(event.format == 16){
-		for(int i = 0; i < 10; i++)
-			if(event.data.s[i] != 0)
-				debugme("Data(%d)      : %s (%ld)\n", i, XGetAtomName(g->dpy, (Atom)event.data.s[i]), event.data.s[i]);
-	}
-
-	else if(event.format == 8){
-		for(int i = 0; i < 20; i++)
-				debugme("Data(%d)      : %c\n", i, event.data.b[i]);
 	}
 }
