@@ -4,7 +4,6 @@
 Functions::Functions(Variables *global) : global(global){
 	// No statement for now
 }
-
 void Functions::spawn(const Arg &args){
 	auto &manager = this->global->man;
 	
@@ -211,5 +210,28 @@ void Functions::adjust_gaps_size(const Arg &args){
 	else if(config->gaps > config->minmax_gaps[1])
 		config->gaps = config->minmax_gaps[1];
 
+	manager->arrange_window(current_tag);
+}
+
+void Functions::adjust_layout_value(const Arg &args){
+	auto &g = this->global;
+	auto &selmon = g->selmon;
+	auto &clients = g->clients;
+	auto &manager = g->man;
+	auto &config = g->config;
+
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
+	std::array<int*, LAYOUTS_COUNT> value_layout_addresses = {
+		nullptr,
+		nullptr,
+		&config->box_length_layout,
+		nullptr,
+	};
+	int *select_layout = value_layout_addresses[selmon->layout];
+	int temp = 0;
+
+	if(!select_layout || (temp = *select_layout + args.i) < 1) return;
+
+	*select_layout = temp;
 	manager->arrange_window(current_tag);
 }

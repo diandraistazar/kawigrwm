@@ -20,6 +20,7 @@ void Events::keypress(XKeyEvent &event){
 				case CHGWORK : functions->change_workspace(key.args);break;
 				case CHGLAY  : functions->change_layout(key.args);break;
 				case ADJGAPS : functions->adjust_gaps_size(key.args);break;
+				case ADJLAY  : functions->adjust_layout_value(key.args);break;
 				case KILL    : functions->kill();break;
 				case EXIT    : functions->exitman();break;
 			}

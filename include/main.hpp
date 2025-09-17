@@ -21,7 +21,7 @@ void debugme(const char* massage, Args... args){
 
 /* Enum */
 enum { A_NET_SUPPORTING_WM_CHECK, A_NET_SUPPORTED, A_NET_WM_NAME, A_NET_WM_STATE, A_NET_WM_STATE_FULLSCREEN, A_UTF8STRING, A_TOTAL };
-enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS };
+enum Code{ SPAWN, KILL, FOCUS, EXIT, MOVRESZ, CHGWORK, MOVWIN, CHGLAY, ADJGAPS, ADJLAY };
 enum LayoutCODE{ TILING_HORIZONTAL_LAYOUT, TILING_VERTICAL_LAYOUT, TILING_BOX_LAYOUT, FULLSCREEN_LAYOUT, LAYOUTS_COUNT };
 /* Arg */
 union Arg{
@@ -155,6 +155,7 @@ void change_workspace(const Arg &args);
 void move_win_to_another_workspace(const Arg &args);
 void change_layout(const Arg &args);
 void adjust_gaps_size(const Arg &args);
+void adjust_layout_value(const Arg &args);
 };
 
 /* ClientList */

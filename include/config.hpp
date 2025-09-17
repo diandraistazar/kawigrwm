@@ -9,6 +9,9 @@ array<int, 2> minmax_gaps = {0, 350};
 const unsigned int default_tag = 1;
 const unsigned int tags = 4;
 
+/* Layouts settings */
+int box_length_layout = 2;
+
 /*Layouts*/
 const LayoutCODE default_layout = TILING_HORIZONTAL_LAYOUT;
 const vector<LayoutCODE> layouts = {
@@ -61,6 +64,8 @@ const vector<Key> keys = {
 	// Layout
 	{MOD,      XK_i,            CHGLAY,  INT(-1)},
 	{MOD,      XK_p,            CHGLAY,  INT(1)},
+	{MOD,      XK_equal,        ADJLAY,  INT(1)},
+	{MOD,      XK_minus,        ADJLAY,  INT(-1)},
 };
 
 const vector<Button> buttons = {

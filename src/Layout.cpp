@@ -53,25 +53,35 @@ void Layout::fullscreen(ClientTG *tagsel){
 
 void Layout::box_tiling(ClientTG *tagsel){
 	auto &g = this->global;
+	auto &config = g->config;
 
-	int max_length = 2;
 	int levels = 0, index = 0;
-	int levels_calculate = ((tagsel->count / max_length) + (tagsel->count % max_length != 0 ? 1 : 0));
-	int horizontal = g->width_m / max_length;
+	int levels_calculate = ((tagsel->count / config->box_length_layout) + (tagsel->count % config->box_length_layout != 0 ? 1 : 0));
 	int vertical = g->height_m / levels_calculate;
-	int horizontal_remains = g->width_m % max_length;
 	int vertical_remains = g->height_m % levels_calculate;
+	int horizontal = 0;
+	int horizontal_remains = 0;
+	int clients_remain = tagsel->count % config->box_length_layout;
 
 	for(Client *client = tagsel->client_head; client; client = client->next){
-		if(index == max_length){
+		if(index == 0){
+			horizontal = g->width_m / config->box_length_layout;
+			horizontal_remains = g->width_m % config->box_length_layout;
+		}
+		else if(index == config->box_length_layout){
 			index = 0;
 			levels++;
 		}
 
+		if(clients_remain != 0 && levels == levels_calculate-1 && index == 0){
+			horizontal = g->width_m / clients_remain;
+			horizontal_remains = g->width_m % clients_remain;
+		}
+		
 		client->x = index * horizontal;
 		client->y = levels * vertical;
-		client->width = horizontal;
-		client->height = vertical;
+		client->width = horizontal + (index == config->box_length_layout-1 ? horizontal_remains : 0);
+		client->height = vertical + (index == config->box_length_layout-1 ? vertical_remains : 0);
 
 		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
 		index++;
