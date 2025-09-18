@@ -55,7 +55,7 @@ void Layout::box_tiling(ClientTG *tagsel){
 	auto &g = this->global;
 	auto &config = g->config;
 
-	int levels = 0, index = 0;
+	int levels = -1, index = -1;
 	int levels_calculate = ((tagsel->count / config->box_length_layout) + (tagsel->count % config->box_length_layout != 0 ? 1 : 0));
 	int vertical = g->height_m / levels_calculate;
 	int vertical_remains = g->height_m % levels_calculate;
@@ -64,24 +64,19 @@ void Layout::box_tiling(ClientTG *tagsel){
 	int clients_remain = tagsel->count % config->box_length_layout;
 
 	for(Client *client = tagsel->client_head; client; client = client->next){
-		if(index == 0){
-			horizontal = g->width_m / config->box_length_layout;
-			horizontal_remains = g->width_m % config->box_length_layout;
-		}
-		else if(index == config->box_length_layout){
-			index = 0;
+		if(index == config->box_length_layout || (levels == -1 && index == -1)){
 			levels++;
+			index = 0;
+
+			bool cond_t = levels == levels_calculate-1 && clients_remain != 0;
+			horizontal = g->width_m / (cond_t ? clients_remain : config->box_length_layout);
+			horizontal_remains = g->width_m % (cond_t ? clients_remain : config->box_length_layout);
 		}
 
-		if(clients_remain != 0 && levels == levels_calculate-1 && index == 0){
-			horizontal = g->width_m / clients_remain;
-			horizontal_remains = g->width_m % clients_remain;
-		}
-		
-		client->x = index * horizontal;
-		client->y = levels * vertical;
-		client->width = horizontal + (index == config->box_length_layout-1 ? horizontal_remains : 0);
-		client->height = vertical + (index == config->box_length_layout-1 ? vertical_remains : 0);
+		client->x = index * horizontal + (config->gaps);
+		client->y = levels * vertical + (config->gaps);
+		client->width = horizontal + (index == config->box_length_layout-1 ? horizontal_remains : 0) - (config->gaps * 2);
+		client->height = vertical + (index == config->box_length_layout-1 ? vertical_remains : 0) - (config->gaps * 2);
 
 		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
 		index++;
