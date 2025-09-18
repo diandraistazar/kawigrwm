@@ -104,7 +104,7 @@ void Functions::adjust_focus(const Arg &args){
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	Client *temp = nullptr;
 	
-	if(current_tag->count <= 1 || (selmon->select && selmon->select->fullscreen)) return;
+	if(selmon->select && selmon->select->fullscreen) return;
 	
 	if(!selmon->select)
 		temp = current_tag->client_head;
@@ -146,7 +146,6 @@ void Functions::change_workspace(const Arg &args){
 	dest_tag = clients->clients[tag_temp-1];
 
 	manager->map_or_unmap("unmap", source_tag, "none", {});
-	
 	if(dest_tag->client_fullscreen)
 		manager->map_or_unmap("map", dest_tag, "whitelist", {dest_tag->client_fullscreen});
 	else
@@ -162,7 +161,7 @@ void Functions::move_win_to_another_workspace(const Arg &args){
 	auto &selmon = g->selmon;
 	auto &clients = g->clients;
 
-	ClientTG *current_tag = clients->clients[args.i-1];
+	ClientTG *current_tag = clients->clients[selmon->tag-1];
 
 	// checking
 	if(!selmon->select
@@ -171,8 +170,8 @@ void Functions::move_win_to_another_workspace(const Arg &args){
 	   || args.i == (int)selmon->tag)
 		return;
 
-	clients->moveClientToAnotherTag(selmon->select, args.i);
 	manager->map_or_unmap("unmap", current_tag, "whitelist", {selmon->select});
+	clients->moveClientToAnotherTag(selmon->select, args.i);
 	manager->arrange_window(current_tag);
 }
 
@@ -222,13 +221,12 @@ void Functions::adjust_layout_value(const Arg &args){
 
 	ClientTG *current_tag = clients->clients[selmon->tag-1];
 	std::array<int*, LAYOUTS_COUNT> value_layout_addresses = {
-		nullptr,
-		nullptr,
-		&config->box_length_layout,
-		nullptr,
+		nullptr, /* Horizontal */
+		nullptr, /* Vertical */
+		&config->box_length_layout, /* Box */
+		nullptr, /* Fullscreen */
 	};
-	int *select_layout = value_layout_addresses[selmon->layout];
-	int temp = 0;
+	int *select_layout = value_layout_addresses[selmon->layout], temp;
 
 	if(!select_layout || (temp = *select_layout + args.i) < 1) return;
 

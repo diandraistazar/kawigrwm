@@ -55,28 +55,28 @@ void Layout::box_tiling(ClientTG *tagsel){
 	auto &g = this->global;
 	auto &config = g->config;
 
-	int levels = -1, index = -1;
-	int levels_calculate = ((tagsel->count / config->box_length_layout) + (tagsel->count % config->box_length_layout != 0 ? 1 : 0));
+	int levels = -1, index = -1, length = config->box_length_layout;
+	int levels_calculate = ((tagsel->count / length) + (tagsel->count % length != 0 ? 1 : 0));
 	int vertical = g->height_m / levels_calculate;
 	int vertical_remains = g->height_m % levels_calculate;
 	int horizontal = 0;
 	int horizontal_remains = 0;
-	int clients_remain = tagsel->count % config->box_length_layout;
+	int clients_remain = tagsel->count % length;
 
 	for(Client *client = tagsel->client_head; client; client = client->next){
-		if(index == config->box_length_layout || (levels == -1 && index == -1)){
+		if(index == length || (levels == -1 && index == -1)){
 			levels++;
 			index = 0;
 
 			bool cond_t = levels == levels_calculate-1 && clients_remain != 0;
-			horizontal = g->width_m / (cond_t ? clients_remain : config->box_length_layout);
-			horizontal_remains = g->width_m % (cond_t ? clients_remain : config->box_length_layout);
+			horizontal = g->width_m / (cond_t ? clients_remain : length);
+			horizontal_remains = g->width_m % (cond_t ? clients_remain : length);
 		}
 
 		client->x = index * horizontal + (config->gaps);
 		client->y = levels * vertical + (config->gaps);
-		client->width = horizontal + (index == config->box_length_layout-1 ? horizontal_remains : 0) - (config->gaps * 2);
-		client->height = vertical + (index == config->box_length_layout-1 ? vertical_remains : 0) - (config->gaps * 2);
+		client->width = horizontal + (index == length-1 ? horizontal_remains : 0) - (config->gaps * 2);
+		client->height = vertical + (index == length-1 ? vertical_remains : 0) - (config->gaps * 2);
 
 		XMoveResizeWindow(g->dpy, client->win, client->x, client->y, client->width, client->height);
 		index++;

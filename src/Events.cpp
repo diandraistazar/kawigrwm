@@ -43,8 +43,8 @@ void Events::maprequest(XMapRequestEvent &event){
 	auto &manager = g->man;
 	auto &clients = g->clients;
 	
-	if(!clients->findClient("win", (unsigned char*)&event.window, nullptr))
-		manager->manage(event.window);
+	Client *client = clients->findClient("win", (unsigned char*)&event.window, nullptr);
+	if(!client) manager->manage(event.window);
 }
 
 void Events::destroynotify(XDestroyWindowEvent &event){
@@ -52,9 +52,8 @@ void Events::destroynotify(XDestroyWindowEvent &event){
 	auto &manager = g->man;
 	auto &clients = g->clients;
 	
-	Client *c = nullptr;
-	if((c = g->clients->findClient("win", (unsigned char*)&event.window, clients->clients[g->selmon->tag-1])))
-		manager->unmanage(c);
+	Client *client = g->clients->findClient("win", (unsigned char*)&event.window, clients->clients[g->selmon->tag-1]);
+	if(client) manager->unmanage(client);
 }
 
 void Events::enternotify(XCrossingEvent &event){
